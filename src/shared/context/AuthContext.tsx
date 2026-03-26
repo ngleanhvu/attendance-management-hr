@@ -22,7 +22,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null)
     localStorage.removeItem("user")
   }
-
+  
   return (
     <AuthContext.Provider value={{ user, login, logout }}>
       {children}

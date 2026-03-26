@@ -27,13 +27,13 @@ const Sidebar: React.FC = () => {
   const navigate = useNavigate();
 
   const menuItems = [
-    { text: "Phòng ban", icon: <ApartmentIcon />, path: "/" },
-    { text: "Chức vụ", icon: <DashboardIcon />, path: "/dashboard" },
-    { text: "Nhân viên", icon: <PeopleIcon />, path: "/login" },
+    { text: "Phòng ban", icon: <ApartmentIcon />, path: "/departments" },
+    { text: "Chức vụ", icon: <DashboardIcon />, path: "/positions" },
+    { text: "Nhân viên", icon: <PeopleIcon />, path: "/employees" },
     { text: "Hợp đồng", icon: <DescriptionIcon />, path: "/" },
     { text: "Chấm công", icon: <ScheduleIcon />, path: "/dashboard" },
     { text: "Nghỉ phép", icon: <EventAvailableIcon />, path: "/dashboard" },
-    { text: "Nghỉ lễ", icon: <EventAvailableIcon />, path: "/dashboard" },
+    { text: "Nghỉ lễ", icon: <EventAvailableIcon />, path: "/holidays" },
     { text: "Tăng ca", icon: <AccessTimeIcon />, path: "/login" },
     { text: "Tính lương", icon: <AttachMoneyIcon />, path: "/" },
   ];

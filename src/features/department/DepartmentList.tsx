@@ -1,68 +1,114 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query"; // chỉ cần useQuery
-import { listApi } from "./departmentService";
-import { Box, TextField, CircularProgress, Typography } from "@mui/material";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { deleteApi, listApi } from "./departmentService";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import CommonTable from "../../shared/components/CommonTable";
-import type { ApiResponse } from "../../shared/utils/ApiResponse";
-import type { PagedResult } from "../../shared/utils/PagedResult";
-import type { DepartmentRes } from "./department.type";
+import TablePagination from "../../shared/components/TablePagination";
+import SearchBox from "../../shared/components/SearchBox";
+import DepartmentCreateForm from "./DepartmentCreateForm";
+import DepartmentUpdateForm from "./DepartmentUpdateForm";
+import ConfirmDeleteModal from "../../shared/components/ConfrimDeleteModal";
 
 const DepartmentList = () => {
   const [page, setPage] = useState<number>(1);
   const [search, setSearch] = useState<string>("");
-
+  const [openUpdate, setOpenUpdate] = useState(false);
+  const [selectedRow, setSelectedRow] = useState<any>(null);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [selectedDelete, setSelectedDelete] = useState<any>(null);
+  const handleDeleteClick = (row: any) => {
+    setSelectedDelete(row);
+    setOpenDelete(true);
+  };
   const paramStr = `page=${page}&search=${encodeURIComponent(search)}`;
-
   const columns = [
     { key: "id", label: "ID" },
     { key: "name", label: "Tên phòng ban" },
     { key: "description", label: "Mô tả" },
   ];
-
-  const { data, isLoading, isError } = useQuery<ApiResponse<PagedResult<DepartmentRes>>>(
-    ["departments", paramStr],
-    () => listApi(paramStr),
-    {
-      keepPreviousData: true, 
+  const queryClient = useQueryClient();
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["departments", paramStr],
+    queryFn: () => listApi(paramStr),
+    keepPreviousData: true,
+  });
+  const deleteMutation = useMutation({
+    mutationFn: deleteApi,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["departments"] });
+      setOpenDelete(false);
+    },
+  });
+  const handleEdit = (row: any) => {
+    setSelectedRow(row);
+    setOpenUpdate(true);
+  };
+  const handleConfirmDelete = () => {
+    if (selectedDelete) {
+      deleteMutation.mutate(selectedDelete.id);
     }
-  );
-
-  const handlePageChange = (value: string) => {
-    setPage(Number(value));
   };
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
-    setPage(1);
-  };
-
   return (
     <Box>
-      <TextField
-        label="Tìm kiếm"
-        value={search}
-        onChange={handleSearchChange}
-        variant="outlined"
-        size="small"
-        sx={{ mb: 2 }}
-      />
+      <Box display="flex" justifyContent="space-between" mb={2}>
+       <SearchBox
+          value={search}
+          onChange={(value) => {
+            setSearch(value);  
+            setPage(1);
+          }}
+          placeholder="Tìm kiếm phòng ban"
+          width={200}
+        />
+        <DepartmentCreateForm />
+      </Box>
 
       {isLoading ? (
         <CircularProgress />
       ) : isError ? (
         <Typography color="error">Đã có lỗi xảy ra!</Typography>
       ) : (
-        <CommonTable title="Danh sách phòng ban" data={data?.data?.items} columns={columns} />
+        <CommonTable
+          title="Danh sách phòng ban"
+          data={data?.data?.items}
+          columns={columns}
+          rowButtons={[
+            {
+              label: "Sửa",
+              color: "primary",
+              onClick: (row) => handleEdit(row),
+            },
+            {
+              label: "Xóa",
+              color: "error",
+              onClick: (row) => handleDeleteClick(row),
+            }
+          ]}
+        />
       )}
-
-      {/* Ví dụ phân trang đơn giản */}
-      <Box mt={2}>
-        <button onClick={() => handlePageChange((page - 1).toString())} disabled={page === 1}>
-          Prev
-        </button>
-        <span style={{ margin: "0 8px" }}>Trang {page}</span>
-        <button onClick={() => handlePageChange((page + 1).toString())}>Next</button>
-      </Box>
+      <TablePagination
+        page={page}
+        totalPages={Math.ceil((data?.data?.total || 0) / (data?.data?.pageSize || 1))}
+        onChange={(value) => setPage(Number(value))}
+      />
+      {selectedRow && (
+        <DepartmentUpdateForm
+          id={selectedRow.id}
+          data={{
+            name: selectedRow.name,
+            description: selectedRow.description,
+          }}
+          open={openUpdate}
+          handleClose={() => setOpenUpdate(false)}
+        />
+      )}
+      <ConfirmDeleteModal
+        open={openDelete}
+        onClose={() => setOpenDelete(false)}
+        onConfirm={handleConfirmDelete}
+        loading={deleteMutation.isPending}
+        content={`Bạn có chắc muốn xóa "${selectedDelete?.name}" không?`}
+      />
     </Box>
   );
 };

@@ -5,7 +5,7 @@ const GuestLayout = () => {
     const token = userStr ? JSON.parse(userStr).token : null;
 
     if (token) {
-        return <Navigate to="/" replace />
+        return <Navigate to="/departments" replace />
     }
 
     return <Outlet />
