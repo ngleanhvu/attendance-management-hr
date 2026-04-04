@@ -43,7 +43,7 @@ const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
           variant="contained"
           disabled={loading}
         >
-          Xóa
+          Xác nhận
         </Button>
       </DialogActions>
     </Dialog>

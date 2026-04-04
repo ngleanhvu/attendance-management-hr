@@ -30,11 +30,11 @@ const Sidebar: React.FC = () => {
     { text: "Phòng ban", icon: <ApartmentIcon />, path: "/departments" },
     { text: "Chức vụ", icon: <DashboardIcon />, path: "/positions" },
     { text: "Nhân viên", icon: <PeopleIcon />, path: "/employees" },
-    { text: "Hợp đồng", icon: <DescriptionIcon />, path: "/" },
+    { text: "Hợp đồng", icon: <DescriptionIcon />, path: "/contracts" },
     { text: "Chấm công", icon: <ScheduleIcon />, path: "/dashboard" },
-    { text: "Nghỉ phép", icon: <EventAvailableIcon />, path: "/dashboard" },
+    { text: "Nghỉ phép", icon: <EventAvailableIcon />, path: "/leave-requests" },
     { text: "Nghỉ lễ", icon: <EventAvailableIcon />, path: "/holidays" },
-    { text: "Tăng ca", icon: <AccessTimeIcon />, path: "/login" },
+    { text: "Tăng ca", icon: <AccessTimeIcon />, path: "/overtimes" },
     { text: "Tính lương", icon: <AttachMoneyIcon />, path: "/" },
   ];
 
