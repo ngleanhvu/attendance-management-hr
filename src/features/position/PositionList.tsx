@@ -37,7 +37,11 @@ const PositionList = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["positions"] });
       setOpenDelete(false);
+      alert("Delete successfully!")
     },
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
+    }
   });
   const handleEdit = (row: any) => {
     setSelectedRow(row);

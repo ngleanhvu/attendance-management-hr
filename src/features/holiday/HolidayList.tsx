@@ -45,7 +45,11 @@ const HolidayList = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["holidays"] });
       setOpenDelete(false);
+      alert('Delete holiday successfully')
     },
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
+    }
   });
 
   const handleEdit = (row: HolidayRes) => {

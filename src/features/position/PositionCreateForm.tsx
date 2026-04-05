@@ -59,9 +59,10 @@ const PositionCreateForm: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["positions"] });
       reset();
       handleClose();
+      alert(`Create new position successfully`)
     },
-    onError: (error) => {
-      console.error("Create failed:", error);
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
     }
   });
 

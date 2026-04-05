@@ -120,9 +120,10 @@ const HolidayCreateForm: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["holidays"] });
       reset();
       handleClose();
+      alert("Create holiday successfully")
     },
-    onError: (err) => {
-      console.error("Create failed:", err);
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
     }
   });
 

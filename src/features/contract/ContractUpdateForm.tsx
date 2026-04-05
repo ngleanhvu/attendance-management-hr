@@ -137,7 +137,11 @@ const ContractUpdateForm = ({ open, onClose, data }: Props) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       onClose();
+      alert('Update contract successfully')
     },
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
+    }
   });
 
   const onSubmit = (formData: ContractCreateReq) => {

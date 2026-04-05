@@ -58,9 +58,10 @@ const DepartmentCreateForm: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       reset();
       handleClose();
+      alert('Create department successfully')
     },
-    onError: (error) => {
-      console.error("Create failed:", error);
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
     }
   });
 

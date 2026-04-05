@@ -124,28 +124,51 @@ const LeaveRequestList = () => {
       key: "actions",
       label: "Hành động",
       render: (row: LeaveRequestRes) => {
-        if (row.leaveStatus !== LeaveStatus.PENDING) return null    ;
-
-        return (
-          <Box display="flex" gap={1}>
-            <Button
-              size="small"
-              variant="contained"
-              color="success"
-              onClick={() => handleApprove(row)}
-            >
-              Approve
-            </Button>
-            <Button
-              size="small"
-              variant="contained"
-              color="error"
-              onClick={() => handleReject(row)}
-            >
-              Reject
-            </Button>
-          </Box>
-        );
+        if (row.leaveStatus !== LeaveStatus.PENDING) {
+          return (
+            <Box display="flex" gap={1}>
+              <Button
+                size="small"
+                variant="contained"
+                color="success"
+                disabled
+                onClick={() => handleApprove(row)}
+              >
+                Approve
+              </Button>
+              <Button
+                size="small"
+                variant="contained"
+                color="error"
+                disabled
+                onClick={() => handleReject(row)}
+              >
+                Reject
+              </Button>
+            </Box>
+          );
+        } else {
+          return (
+            <Box display="flex" gap={1}>
+              <Button
+                size="small"
+                variant="contained"
+                color="success"
+                onClick={() => handleApprove(row)}
+              >
+                Approve
+              </Button>
+              <Button
+                size="small"
+                variant="contained"
+                color="error"
+                onClick={() => handleReject(row)}
+              >
+                Reject
+              </Button>
+            </Box>
+          );
+        }
       },
     },
   ];

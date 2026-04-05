@@ -23,6 +23,8 @@ interface TableButton {
   color?: "primary" | "secondary" | "error" | "success" | "info" | "warning";
   onClick: (row: Record<string, any>) => void;
   size?: "small" | "medium" | "large";
+  // ✅ thêm dòng này
+  disabled?: (row: Record<string, any>) => boolean;
 }
 
 interface CommonTableProps {
@@ -53,7 +55,9 @@ const CommonTable: React.FC<CommonTableProps> = ({
             {columns.map((col) => (
               <TableCell key={col.key}>{col.label}</TableCell>
             ))}
-            {rowButtons && rowButtons.length > 0 && <TableCell>Action</TableCell>}
+            {rowButtons && rowButtons.length > 0 && (
+              <TableCell>Action</TableCell>
+            )}
           </TableRow>
         </TableHead>
         <TableBody>
@@ -74,6 +78,7 @@ const CommonTable: React.FC<CommonTableProps> = ({
                         color={btn.color || "primary"}
                         size={btn.size || "small"}
                         onClick={() => btn.onClick(row)}
+                        disabled={btn.disabled ? btn.disabled(row) : false}
                       >
                         {btn.label}
                       </Button>

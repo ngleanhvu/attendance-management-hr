@@ -45,7 +45,11 @@ const EmployeeList = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       setOpenDelete(false);
+      alert('Delete employee successfully')
     },
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
+    }
   });
 
   const handleEdit = (row: any) => {

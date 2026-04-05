@@ -37,7 +37,11 @@ const DepartmentList = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       setOpenDelete(false);
+      alert('Delete department successfully')
     },
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
+    }
   });
   const handleEdit = (row: any) => {
     setSelectedRow(row);

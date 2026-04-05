@@ -14,7 +14,7 @@ export const useLogin = () => {
         onSuccess: (data) => {
             console.log("Login success")
             login(data.data)
-            navigate("/") 
+            navigate("/departments") 
         },
         onError: (error) => {
             console.log(error)

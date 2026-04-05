@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  Box,
-  CircularProgress,
-  Typography,
-  Chip,
-  Button,
-} from "@mui/material";
+import { Box, CircularProgress, Typography, Chip, Button } from "@mui/material";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import CommonTable from "../../shared/components/CommonTable";
@@ -79,8 +73,7 @@ const OvertimeList = () => {
     {
       key: "workDate",
       label: "Ngày",
-      render: (row: OvertimeRes) =>
-        new Date(row.workDate).toLocaleDateString(),
+      render: (row: OvertimeRes) => new Date(row.workDate).toLocaleDateString(),
     },
     {
       key: "time",
@@ -98,31 +91,55 @@ const OvertimeList = () => {
       label: "Hành động",
       render: (row: OvertimeRes) => {
         // chỉ thao tác khi pending
-        if (row.isApproved !== OvertimeStatus.PENDING) return null;
+        if (row.isApproved !== OvertimeStatus.PENDING) {
+          return (
+            <Box display="flex" gap={1}>
+              <Button
+                size="small"
+                variant="contained"
+                color="success"
+                disabled
+                onClick={() => handleApprove(row)}
+              >
+                Approve
+              </Button>
 
-        return (
-          <Box display="flex" gap={1}>
-            <Button
-              size="small"
-              variant="contained"
-              color="success"
-              disabled={mutation.isPending}
-              onClick={() => handleApprove(row)}
-            >
-              Approve
-            </Button>
+              <Button
+                size="small"
+                variant="contained"
+                color="error"
+                disabled
+                onClick={() => handleReject(row)}
+              >
+                Reject
+              </Button>
+            </Box>
+          );
+        } else {
+          return (
+            <Box display="flex" gap={1}>
+              <Button
+                size="small"
+                variant="contained"
+                color="success"
+                disabled={mutation.isPending}
+                onClick={() => handleApprove(row)}
+              >
+                Approve
+              </Button>
 
-            <Button
-              size="small"
-              variant="contained"
-              color="error"
-              disabled={mutation.isPending}
-              onClick={() => handleReject(row)}
-            >
-              Reject
-            </Button>
-          </Box>
-        );
+              <Button
+                size="small"
+                variant="contained"
+                color="error"
+                disabled={mutation.isPending}
+                onClick={() => handleReject(row)}
+              >
+                Reject
+              </Button>
+            </Box>
+          );
+        }
       },
     },
   ];
@@ -165,7 +182,7 @@ const OvertimeList = () => {
       <TablePagination
         page={page}
         totalPages={Math.ceil(
-          (data?.data?.total || 0) / (data?.data?.pageSize || 1)
+          (data?.data?.total || 0) / (data?.data?.pageSize || 1),
         )}
         onChange={(v) => setPage(Number(v))}
       />

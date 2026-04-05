@@ -125,8 +125,11 @@ useEffect(() => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       handleClose();
+      alert('Update employee successfully')
     },
-    onError: (err) => console.error("Update failed:", err),
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
+    }
   });
 
   const onSubmit = (data: EmployeeCreateReq) => {

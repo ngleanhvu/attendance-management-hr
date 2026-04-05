@@ -60,10 +60,11 @@ const DepartmentUpdateForm: React.FC<Props> = (props) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       props.handleClose();
+      alert('Update department successfully')
     },
 
-    onError: (error) => {
-      console.error("Update failed:", error);
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
     }
   });
 

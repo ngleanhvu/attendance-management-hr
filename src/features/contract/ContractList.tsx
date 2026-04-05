@@ -63,6 +63,10 @@ const ContractList = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       setOpenDelete(false);
+      alert('Delete successfully')
+    },
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
     }
   });
 
@@ -71,6 +75,10 @@ const ContractList = () => {
     updateStatus(id, employeeId),
   onSuccess: () => {
     queryClient.invalidateQueries({ queryKey: ["contracts"] });
+    alert('Update status successfully')
+  },
+  onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
   }
 });
 
@@ -199,8 +207,9 @@ const ContractList = () => {
             {
               label: "Active",
               color: "success",
-              disabled: (row) =>
-                row.contractStatus === ContractStatus.ACTIVE,
+             disabled: (row) =>
+  row.contractStatus === ContractStatus.ACTIVE ||
+  row.contractStatus === ContractStatus.EXPIRED,
               onClick: (row) => {
                 setSelectedActive(row);
                 setOpenActive(true);

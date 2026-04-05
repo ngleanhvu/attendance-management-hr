@@ -60,10 +60,11 @@ const PositionUpdateForm: React.FC<Props> = (props) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["positions"] });
       props.handleClose();
+      alert('Update position successfully')
     },
 
-    onError: (error) => {
-      console.error("Update failed:", error);
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
     }
   });
 

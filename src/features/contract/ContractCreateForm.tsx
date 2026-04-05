@@ -134,7 +134,11 @@ const ContractCreateForm = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       handleClose();
+      alert('Create contract successfully')
     },
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
+    }
   });
 
   const onSubmit = (data: ContractCreateReq) => {

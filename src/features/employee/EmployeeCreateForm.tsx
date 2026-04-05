@@ -96,9 +96,10 @@ const EmployeeCreateForm = () => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       reset();
       handleClose();
+      alert('Create employee successfully')
     },
-    onError: (error) => {
-      console.error("Create failed:", error);
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
     }
   });
 

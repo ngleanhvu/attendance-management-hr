@@ -147,6 +147,10 @@ const HolidayUpdateForm = ({ id, data, open, handleClose }: any) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["holidays"] });
       handleClose();
+      alert("Update holiday successfully")
+    },
+    onError: (error: any) => {
+       alert(error?.response?.data?.Message || "Error")
     }
   });
 
