@@ -11,6 +11,8 @@ import ContractPage from "../../features/contract/ContractPage"
 import LeaveRequestPage from "../../features/leave_request/LeaveRequestPage"
 import OvertimePage from "../../features/overtime/OvertimePage"
 import AttendancePage from "../../features/attendance/AttendancePage"
+import FaceRegister from "../../features/attendance/FaceRegister"
+import CheckIn from "../../features/attendance/CheckIn"
 
 
 export const router = createBrowserRouter([
@@ -22,35 +24,35 @@ export const router = createBrowserRouter([
         children: [
           {
             path: "/departments",
-            element: <DepartmentPage/>,
+            element: <DepartmentPage />,
           },
           {
             path: "/positions",
-            element: <PositionPage/>
+            element: <PositionPage />
           },
           {
             path: "/holidays",
-            element: <HolidayPage/>
+            element: <HolidayPage />
           },
           {
             path: "/employees",
-            element: <EmployeePage/>
+            element: <EmployeePage />
           },
           {
             path: "/contracts",
-            element: <ContractPage/>
+            element: <ContractPage />
           },
           {
             path: "/leave-requests",
-            element: <LeaveRequestPage/>
+            element: <LeaveRequestPage />
           },
           {
             path: "/overtimes",
-            element: <OvertimePage/>
+            element: <OvertimePage />
           },
           {
             path: "/attendances",
-            element: <AttendancePage/>
+            element: <AttendancePage />
           }
         ]
       }
@@ -62,6 +64,14 @@ export const router = createBrowserRouter([
       {
         path: "/login",
         element: <LoginPage />
+      },
+      {
+        path: "/register-face",
+        element: <FaceRegister />
+      },
+      {
+        path: "/check-in",
+        element: <CheckIn />
       }
     ]
   }

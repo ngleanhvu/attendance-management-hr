@@ -7,12 +7,12 @@ export enum AttendanceStatus {
 }
 
 export interface AttendanceRes {
-    id: number,
-    workDate: Date,
-    checkIn: Date,
-    checkOut: Date,
-    attendanceStatus: number,
-    employee: EmployeeRes
+  id: number;
+  workDate: Date;
+  checkIn: Date;
+  checkOut: Date;
+  attendanceStatus: number;
+  employee: EmployeeRes;
 }
 
 export const AttendanceStatusLabel: Record<AttendanceStatus, string> = {
@@ -29,4 +29,9 @@ export interface AttendanceFilterReq {
   fromDate?: string;
   toDate?: string;
   employeeId?: number;
+}
+
+export interface EmployeeRecognitionCreateReq {
+  email?: string;
+  embeddingImage: number[];
 }
