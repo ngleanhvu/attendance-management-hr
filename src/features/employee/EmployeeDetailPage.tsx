@@ -5,11 +5,11 @@ import {
   Box,
   Typography,
   Avatar,
-  CircularProgress,
   Divider,
   IconButton,
   Chip,
   Skeleton,
+  Stack,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { getApi } from "./employeeService";
@@ -33,14 +33,15 @@ const EmployeeDetailDrawer: React.FC<EmployeeDetailDrawerProps> = ({
   });
 
   const employee: EmployeeDetailRes | undefined = res?.data;
-  const sectionTitleStyle = { fontWeight: "bold", fontSize: 12, color: "gray", mb: 1, mt: 2 };
 
   const renderField = (label: string, value: React.ReactNode) => (
-    <Box display="flex" justifyContent="space-between" mb={1}>
-      <Typography variant="body2" fontWeight="bold" color="text.secondary">
+    <Box>
+      <Typography variant="caption" color="text.secondary">
         {label}
       </Typography>
-      <Typography variant="body2">{value}</Typography>
+      <Typography variant="body2" fontWeight={500}>
+        {value || "-"}
+      </Typography>
     </Box>
   );
 
@@ -49,86 +50,160 @@ const EmployeeDetailDrawer: React.FC<EmployeeDetailDrawerProps> = ({
       anchor="right"
       open={open}
       onClose={onClose}
-      PaperProps={{ sx: { width: 400, p: 3, overflowY: "auto", bgcolor: "#fff" } }}
+      PaperProps={{
+        sx: {
+          width: 420,
+          display: "flex",
+          flexDirection: "column",
+        },
+      }}
     >
-      {/* Header */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-        <Typography variant="h6" fontWeight="bold">
-          EMPLOYEE PROFILE
-        </Typography>
-        <IconButton onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
+      {/* HEADER (sticky) */}
+      <Box
+        sx={{
+          p: 2,
+          borderBottom: "1px solid #eee",
+          position: "sticky",
+          top: 0,
+          bgcolor: "#fff",
+          zIndex: 1,
+        }}
+      >
+        <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Typography fontWeight={600}>
+            Employee Profile
+          </Typography>
+          <IconButton onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
       </Box>
 
-      <Divider sx={{ mb: 3 }} />
+      {/* CONTENT */}
+      <Box sx={{ p: 2, overflowY: "auto", flex: 1 }}>
+        {/* Loading */}
+        {isLoading && (
+          <Stack spacing={2}>
+            <Skeleton variant="circular" width={80} height={80} />
+            <Skeleton width="60%" height={24} />
+            <Skeleton width="40%" height={20} />
+          </Stack>
+        )}
 
-      {/* Loading */}
-      {isLoading && (
-        <Box>
-          <Skeleton variant="circular" width={80} height={80} sx={{ mb: 2 }} />
-          <Skeleton width="60%" height={28} sx={{ mb: 1 }} />
-          <Skeleton width="40%" height={20} sx={{ mb: 1 }} />
-          <Skeleton width="80%" height={20} />
-        </Box>
-      )}
+        {/* Error */}
+        {error && (
+          <Typography color="error">
+            Error loading employee
+          </Typography>
+        )}
 
-      {/* Error / No Data */}
-      {error && <Typography color="error">Error loading employee</Typography>}
-      {!employee && !isLoading && <Typography>No employee data</Typography>}
+        {/* DATA */}
+        {employee && (
+          <>
+            {/* PROFILE */}
+            <Box
+              sx={{
+                textAlign: "center",
+                mb: 3,
+              }}
+            >
+              <Avatar
+                src={employee.thumbnail}
+                alt={employee.fullname}
+                sx={{
+                  width: 90,
+                  height: 90,
+                  mx: "auto",
+                  mb: 1,
+                  boxShadow: 2,
+                }}
+              />
 
-      {/* Employee Info */}
-      {employee && (
-        <Box>
-          {/* Avatar + Name + Email + Status */}
-          <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-            <Avatar
-              src={employee.thumbnail}
-              alt={employee.fullname}
-              sx={{ width: 80, height: 80, mr: 2 }}
-            />
-            <Box>
-              <Typography variant="h6" fontWeight="bold">
+              <Typography fontWeight={600}>
                 {employee.fullname}
               </Typography>
+
               <Typography variant="body2" color="text.secondary">
                 {employee.email}
               </Typography>
+
               <Chip
                 label={employee.userStatus}
-                color={employee.userStatus === "ACTIVE" ? "success" : "default"}
+                color={
+                  employee.userStatus === "ACTIVE"
+                    ? "success"
+                    : "default"
+                }
                 size="small"
                 sx={{ mt: 1 }}
               />
             </Box>
-          </Box>
 
-          {/* Work Section */}
-          <Typography sx={sectionTitleStyle}>WORK</Typography>
-          <Box>
-            {renderField("Employee Code", employee.code)}
-            {renderField("Hire Date", employee.hireDate)}
-            {renderField(
-              "Department",
-              <Chip label={employee.department?.name} size="small" />
-            )}
-            {renderField(
-              "Position",
-              <Chip label={employee.position?.name} size="small" />
-            )}
-          </Box>
+            {/* WORK */}
+            <Box
+              sx={{
+                p: 2,
+                borderRadius: 2,
+                bgcolor: "#fafafa",
+                mb: 2,
+              }}
+            >
+              <Typography fontWeight={600} mb={1}>
+                Work Information
+              </Typography>
 
-          {/* Personal Section */}
-          <Typography sx={sectionTitleStyle}>PERSONAL</Typography>
-          <Box>
-            {renderField("Gender", employee.gender ? "Male" : "Female")}
-            {renderField("Date of Birth", employee.dateOfBirth)}
-            {renderField("Identity Number", employee.identityNumber)}
-            {renderField("Phone", employee.phone)}
-            {renderField("Address", employee.address)}
-          </Box>
-        </Box>
-      )}
+              <Stack spacing={1.5}>
+                {renderField("Employee Code", employee.code)}
+                {renderField("Hire Date", employee.hireDate)}
+                {renderField(
+                  "Department",
+                  <Chip
+                    label={employee.department?.name}
+                    size="small"
+                  />
+                )}
+                {renderField(
+                  "Position",
+                  <Chip
+                    label={employee.position?.name}
+                    size="small"
+                  />
+                )}
+              </Stack>
+            </Box>
+
+            {/* PERSONAL */}
+            <Box
+              sx={{
+                p: 2,
+                borderRadius: 2,
+                bgcolor: "#fafafa",
+              }}
+            >
+              <Typography fontWeight={600} mb={1}>
+                Personal Information
+              </Typography>
+
+              <Stack spacing={1.5}>
+                {renderField(
+                  "Gender",
+                  employee.gender ? "Male" : "Female"
+                )}
+                {renderField(
+                  "Date of Birth",
+                  employee.dateOfBirth
+                )}
+                {renderField(
+                  "Identity Number",
+                  employee.identityNumber
+                )}
+                {renderField("Phone", employee.phone)}
+                {renderField("Address", employee.address)}
+              </Stack>
+            </Box>
+          </>
+        )}
+      </Box>
     </Drawer>
   );
 };

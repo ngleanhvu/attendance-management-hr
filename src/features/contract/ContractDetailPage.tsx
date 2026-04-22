@@ -3,38 +3,36 @@ import {
   Drawer,
   Box,
   Typography,
-  Divider,
   IconButton,
   Chip,
+  Stack,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import type { ContractRes } from "./contract.type";
 
-interface ContractDetailDrawerProps {
+import {
+  formatCurrency,
+  formatNumber,
+  formatDate,
+} from "./../../shared/utils/formatter";
+
+interface Props {
   contract: ContractRes | null;
   open: boolean;
   onClose: () => void;
 }
 
-const ContractDetailPage: React.FC<ContractDetailDrawerProps> = ({
+const ContractDetailPage: React.FC<Props> = ({
   contract,
   open,
   onClose,
 }) => {
-  const sectionTitleStyle = {
-    fontWeight: "bold",
-    fontSize: 12,
-    color: "gray",
-    mb: 1,
-    mt: 2,
-  };
-
   const renderField = (label: string, value: React.ReactNode) => (
-    <Box display="flex" justifyContent="space-between" mb={1}>
-      <Typography variant="body2" fontWeight="bold" color="text.secondary">
+    <Box>
+      <Typography variant="caption" color="text.secondary">
         {label}
       </Typography>
-      <Typography variant="body2">{value || "-"}</Typography>
+      <Typography fontWeight={500}>{value || "-"}</Typography>
     </Box>
   );
 
@@ -44,89 +42,137 @@ const ContractDetailPage: React.FC<ContractDetailDrawerProps> = ({
       open={open}
       onClose={onClose}
       PaperProps={{
-        sx: { width: 400, p: 3, overflowY: "auto", bgcolor: "#fff" },
+        sx: {
+          width: 420,
+          display: "flex",
+          flexDirection: "column",
+        },
       }}
     >
-      {/* Header */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-        <Typography variant="h6" fontWeight="bold">
-          CONTRACT DETAIL
-        </Typography>
-        <IconButton onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
+      {/* HEADER */}
+      <Box
+        sx={{
+          p: 2,
+          borderBottom: "1px solid #eee",
+          position: "sticky",
+          top: 0,
+          bgcolor: "#fff",
+          zIndex: 1,
+        }}
+      >
+        <Box display="flex" justifyContent="space-between">
+          <Typography fontWeight={600}>
+            Contract Detail
+          </Typography>
+          <IconButton onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
       </Box>
 
-      <Divider sx={{ mb: 3 }} />
+      {/* CONTENT */}
+      <Box sx={{ p: 2, overflowY: "auto", flex: 1 }}>
+        {!contract && (
+          <Typography textAlign="center">
+            No contract data
+          </Typography>
+        )}
 
-      {/* No Data */}
-      {!contract && (
-        <Typography textAlign="center">No contract data</Typography>
-      )}
+        {contract && (
+          <>
+            {/* HEADER INFO */}
+            <Box textAlign="center" mb={3}>
+              <Typography fontWeight={600} fontSize={18}>
+                {contract.contractNumber}
+              </Typography>
 
-      {/* Contract Info */}
-      {contract && (
-        <Box>
-          {/* HEADER */}
-          <Box sx={{ mb: 3 }}>
-            <Typography variant="h6" fontWeight="bold">
-              {contract.contractNumber}
-            </Typography>
+              <Chip
+                label={contract.contractType}
+                size="small"
+                sx={{ mt: 1 }}
+              />
+            </Box>
 
-            <Chip
-              label={contract.contractType}
-              size="small"
-              sx={{ mt: 1 }}
-            />
-          </Box>
+            {/* BASIC */}
+            <Section title="Basic Information">
+              {renderField("Start Date", formatDate(contract.startDate))}
+              {renderField("End Date", formatDate(contract.endDate))}
+              {renderField("Signed Date", formatDate(contract.signedDate))}
+            </Section>
 
-          {/* BASIC */}
-          <Typography sx={sectionTitleStyle}>BASIC</Typography>
-          <Box>
-            {renderField("Start Date", contract.startDate)}
-            {renderField("End Date", contract.endDate)}
-            {renderField("Signed Date", contract.signedDate)}
-          </Box>
+            {/* SALARY */}
+            <Section title="Salary">
+              {renderField("Base Salary", formatCurrency(contract.baseSalary))}
+              {renderField("Tax", formatNumber(contract.tax))}
+              {renderField("OT Rate", formatNumber(contract.overTimeRate))}
+            </Section>
 
-          {/* SALARY */}
-          <Typography sx={sectionTitleStyle}>SALARY</Typography>
-          <Box>
-            {renderField("Base Salary", contract.baseSalary)}
-            {renderField("Tax", contract.tax)}
-            {renderField("OT Rate", contract.overTimeRate)}
-          </Box>
+            {/* WORK */}
+            <Section title="Work">
+              {renderField(
+                "Working/Month",
+                formatNumber(contract.workingPerMonth)
+              )}
+              {renderField(
+                "Leave/Month",
+                formatNumber(contract.totalLeavingsPerMonth)
+              )}
+            </Section>
 
-          {/* WORK */}
-          <Typography sx={sectionTitleStyle}>WORK</Typography>
-          <Box>
-            {renderField("Working/Month", contract.workingPerMonth)}
-            {renderField("Leave/Month", contract.totalLeavingsPerMonth)}
-          </Box>
+            {/* ALLOWANCE */}
+            <Section title="Allowance">
+              {renderField(
+                "Lunch",
+                formatCurrency(contract.allowanceLunchBreak)
+              )}
+              {renderField(
+                "Park",
+                formatCurrency(contract.allowancePark)
+              )}
+            </Section>
 
-          {/* ALLOWANCE */}
-          <Typography sx={sectionTitleStyle}>ALLOWANCE</Typography>
-          <Box>
-            {renderField("Lunch", contract.allowanceLunchBreak)}
-            {renderField("Park", contract.allowancePark)}
-          </Box>
+            {/* EMPLOYEE */}
+            <Section title="Employee">
+              {renderField("Name", contract.employee?.fullName)}
+            </Section>
 
-          {/* EMPLOYEE */}
-          <Typography sx={sectionTitleStyle}>EMPLOYEE</Typography>
-          <Box>
-            {renderField("Name", contract.employee?.fullName)}
-          </Box>
-
-          {/* DESCRIPTION */}
-          <Typography sx={sectionTitleStyle}>DESCRIPTION</Typography>
-          <Box>
-            <Typography variant="body2">
-              {contract.description || "-"}
-            </Typography>
-          </Box>
-        </Box>
-      )}
+            {/* DESCRIPTION */}
+            <Section title="Description">
+              <Typography variant="body2">
+                {contract.description || "-"}
+              </Typography>
+            </Section>
+          </>
+        )}
+      </Box>
     </Drawer>
   );
 };
 
 export default ContractDetailPage;
+
+
+
+// ✅ COMPONENT NHỎ TÁI SỬ DỤNG
+const Section = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) => (
+  <Box
+    sx={{
+      p: 2,
+      borderRadius: 2,
+      bgcolor: "#fafafa",
+      mb: 2,
+    }}
+  >
+    <Typography fontWeight={600} mb={1}>
+      {title}
+    </Typography>
+
+    <Stack spacing={1.5}>{children}</Stack>
+  </Box>
+);

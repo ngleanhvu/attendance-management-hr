@@ -10,46 +10,31 @@ import { checkInFaceApi } from "./attendanceService";
 
 const CheckIn: React.FC = () => {
     const videoRef = useRef<HTMLVideoElement | null>(null);
-    const intervalRef = useRef<any>(null);
 
     const [loading, setLoading] = useState(true);
     const [status, setStatus] = useState("Initializing...");
+    const [processing, setProcessing] = useState(false);
     const [done, setDone] = useState(false);
-
-    const faceStartTimeRef = useRef<number | null>(null);
-    const statusRef = useRef<string>("");
-
-    // ================= SAFE STATUS =================
-    const setStatusSafe = (newStatus: string) => {
-        if (statusRef.current !== newStatus) {
-            statusRef.current = newStatus;
-            setStatus(newStatus);
-        }
-    };
 
     // ================= INIT =================
     useEffect(() => {
         init();
-
-        return () => {
-            stopDetection();
-        };
+        return () => stopCamera();
     }, []);
 
     const init = async () => {
         setLoading(true);
         setDone(false);
-        faceStartTimeRef.current = null;
-
-        setStatusSafe("Loading models...");
+        setStatus("Loading models...");
 
         const MODEL_URL = "/models";
 
-        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
-        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+        await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+        ]);
 
-        setStatusSafe("Starting camera...");
         await startCamera();
     };
 
@@ -60,129 +45,108 @@ const CheckIn: React.FC = () => {
                 video: true,
             });
 
-            if (videoRef.current) {
-                const video = videoRef.current;
-                video.srcObject = stream;
+            const video = videoRef.current!;
+            video.srcObject = stream;
 
-                video.onloadedmetadata = () => {
-                    video.play().catch(() => { });
-                };
-            }
-
-            setLoading(false);
-            setStatusSafe("Đưa mặt vào camera (giữ 3s)");
-
-            startDetection();
-        } catch (err: any) {
-            setStatusSafe("Không mở được camera ❌ " + err.message);
-        }
-    };
-
-    // ================= DETECT =================
-    const startDetection = () => {
-        intervalRef.current = setInterval(async () => {
-            if (!videoRef.current || done) return;
-
-            const detection = await faceapi
-                .detectSingleFace(
-                    videoRef.current,
-                    new faceapi.TinyFaceDetectorOptions()
-                )
-                .withFaceLandmarks()
-                .withFaceDescriptor();
-
-            if (detection) {
-                // 👉 bắt đầu đếm
-                if (!faceStartTimeRef.current) {
-                    faceStartTimeRef.current = Date.now();
-                    setStatusSafe("Đã nhận diện... giữ yên ⏳");
-                } else {
-                    const duration = Date.now() - faceStartTimeRef.current;
-
-                    if (duration >= 3000) {
-                        await handleCheckIn(detection.descriptor);
-                    }
-                }
-            } else {
-                // 👉 chỉ reset khi trước đó có mặt
-                if (faceStartTimeRef.current !== null) {
-                    faceStartTimeRef.current = null;
-                    setStatusSafe("Không thấy khuôn mặt ❌");
-                }
-            }
-        }, 500);
-    };
-
-    // ================= STOP =================
-    const stopDetection = () => {
-        if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-        }
-    };
-
-    // ================= CHECK IN =================
-    const handleCheckIn = async (descriptorData: Float32Array) => {
-        stopDetection();
-        setStatusSafe("Đang check-in...");
-
-        const descriptor = Array.from(descriptorData);
-
-        try {
-            const res = await checkInFaceApi({
-                embeddingImage: descriptor,
+            await new Promise<void>((resolve) => {
+                video.onloadedmetadata = () => resolve();
             });
 
-            setStatusSafe(res.data + " ✅");
+            await video.play();
+
+            setLoading(false);
+            setStatus("Nhấn nút để bắt đầu nhận diện");
         } catch (err: any) {
-            setStatusSafe(err?.response?.data?.Message || "Lỗi ❌");
+            setStatus("Không mở được camera ❌ " + err.message);
+        }
+    };
+
+    const stopCamera = () => {
+        const stream = videoRef.current?.srcObject as MediaStream;
+        stream?.getTracks().forEach((track) => track.stop());
+        if (videoRef.current) videoRef.current.srcObject = null;
+    };
+
+    // ================= DETECT ON CLICK =================
+    const handleDetect = async () => {
+        if (!videoRef.current || processing) return;
+
+        setProcessing(true);
+        setStatus("Đang nhận diện...");
+
+        const detection = await faceapi
+            .detectSingleFace(
+                videoRef.current,
+                new faceapi.TinyFaceDetectorOptions()
+            )
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+        if (!detection) {
+            setStatus("Không tìm thấy khuôn mặt ❌");
+            setProcessing(false);
+            return;
+        }
+
+        try {
+            setStatus("Đang check-in...");
+
+            const res = await checkInFaceApi({
+                embeddingImage: Array.from(detection.descriptor),
+            });
+
+            setStatus(res.data + " ✅");
+        } catch (err: any) {
+            setStatus(err?.response?.data?.Message || "Lỗi ❌");
         }
 
         setDone(true);
+        setProcessing(false);
+        stopCamera();
     };
 
     // ================= REFRESH =================
     const handleRefresh = async () => {
-        stopDetection();
-        faceStartTimeRef.current = null;
+        stopCamera();
+        await new Promise((r) => setTimeout(r, 400));
         await init();
     };
 
     // ================= UI =================
     return (
-        <Box
-            display="flex"
-            flexDirection="column"
-            alignItems="center"
-            gap={3}
-            p={4}
-        >
+        <Box display="flex" flexDirection="column" alignItems="center" gap={3} p={4}>
             <Typography variant="h5" fontWeight="bold">
-                Face Check-In (Auto 1 lần)
+                Face Check-In
             </Typography>
 
-            {/* VIDEO */}
-            <Box>
-                <video
-                    ref={videoRef}
-                    autoPlay
-                    muted
-                    style={{
-                        width: 400,
-                        borderRadius: 16,
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
-                    }}
-                />
-            </Box>
+            <video
+                ref={videoRef}
+                autoPlay
+                muted
+                style={{
+                    width: 400,
+                    borderRadius: 16,
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                }}
+            />
 
-            {/* LOADING */}
             {loading && <CircularProgress />}
 
-            {/* STATUS */}
             <Typography>{status}</Typography>
 
-            {/* REFRESH */}
+            {/* BUTTON */}
+            {!done && (
+                <Button
+                    variant="contained"
+                    onClick={handleDetect}
+                    disabled={processing}
+                >
+                    {processing ? "Đang xử lý..." : "Bắt đầu nhận diện"}
+                </Button>
+            )}
+
             {done && (
-                <Button variant="contained" onClick={handleRefresh}>
+                <Button variant="outlined" onClick={handleRefresh}>
                     Thử lại
                 </Button>
             )}

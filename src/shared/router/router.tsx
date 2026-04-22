@@ -13,6 +13,7 @@ import OvertimePage from "../../features/overtime/OvertimePage"
 import AttendancePage from "../../features/attendance/AttendancePage"
 import FaceRegister from "../../features/attendance/FaceRegister"
 import CheckIn from "../../features/attendance/CheckIn"
+import PayrollPage from "../../features/payroll/PayrollPage"
 
 
 export const router = createBrowserRouter([
@@ -53,6 +54,10 @@ export const router = createBrowserRouter([
           {
             path: "/attendances",
             element: <AttendancePage />
+          },
+          {
+            path: "/payrolls",
+            element: <PayrollPage />
           }
         ]
       }

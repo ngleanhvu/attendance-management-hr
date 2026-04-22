@@ -1,79 +1,178 @@
-import { Box, TextField, MenuItem, Button } from "@mui/material";
+import {
+  Box,
+  TextField,
+  MenuItem,
+  Button,
+  Popover,
+  Typography,
+  Divider,
+} from "@mui/material";
 import { useState } from "react";
-import { OvertimeStatus, type OvertimeFilterReq } from "./overtime.type";
+import FilterListIcon from "@mui/icons-material/FilterList";
+import SearchIcon from "@mui/icons-material/Search";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
+
+import {
+  OvertimeStatus,
+  type OvertimeFilterReq,
+} from "./overtime.type";
+
 import EmployeeSelect from "../../shared/components/EmployeeSelect";
 
-// ===== ENUM =====
 interface Props {
   onFilter: (filter: OvertimeFilterReq) => void;
 }
 
 const OvertimeFilter = ({ onFilter }: Props) => {
-  const [filter, setFilter] = useState<OvertimeFilterReq>({});
+  const [anchorEl, setAnchorEl] =
+    useState<null | HTMLElement>(null);
 
-  const handleChange = (key: keyof OvertimeFilterReq, value: any) => {
+  const [filter, setFilter] =
+    useState<OvertimeFilterReq>({});
+
+  const open = Boolean(anchorEl);
+
+  const handleOpen = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleChange = (
+    key: keyof OvertimeFilterReq,
+    value: any
+  ) => {
     setFilter((prev) => ({
       ...prev,
       [key]: value === "" ? undefined : value,
     }));
   };
 
+  const handleSubmit = () => {
+    onFilter(filter);
+    handleClose();
+  };
+
+  const handleReset = () => {
+    setFilter({});
+    onFilter({});
+  };
+
   return (
-    <Box display="flex" gap={2} mb={2} flexWrap="wrap">
-      
-      {/* DATE */}
-      <TextField
-        label="Ngày làm thêm"
-        type="date"
-        size="small"
-        InputLabelProps={{ shrink: true }}
-        value={filter.workDate || ""}
-        onChange={(e) => handleChange("workDate", e.target.value)}
-      />
-
-      {/* STATUS (NEW) */}
-      <TextField
-        select
-        label="Trạng thái"
-        size="small"
-        value={filter.isApproved ?? ""}
-        onChange={(e) =>
-          handleChange(
-            "isApproved",
-            e.target.value === "" ? undefined : Number(e.target.value)
-          )
-        }
-        sx={{ minWidth: 160 }}
-      >
-        <MenuItem value="">Tất cả</MenuItem>
-        <MenuItem value={OvertimeStatus.PENDING}>Pending</MenuItem>
-        <MenuItem value={OvertimeStatus.APPROVED}>Approved</MenuItem>
-        <MenuItem value={OvertimeStatus.REJECTED}>Rejected</MenuItem>
-      </TextField>
-
-      {/* EMPLOYEE */}
-      <Box minWidth={220}>
-        <EmployeeSelect
-          value={filter.employeeId}
-          onChange={(value) => handleChange("employeeId", value)}
-        />
-      </Box>
-
-      {/* ACTION */}
-      <Button variant="contained" onClick={() => onFilter(filter)}>
-        Lọc
-      </Button>
-
+    <>
+      {/* BUTTON */}
       <Button
         variant="outlined"
-        onClick={() => {
-          setFilter({});
-          onFilter({});
+        size="small"
+        startIcon={<FilterListIcon />}
+        onClick={handleOpen}
+        sx={{ textTransform: "none" }}
+      >
+        Filter
+      </Button>
+
+      {/* POPOVER */}
+      <Popover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "left",
+        }}
+        PaperProps={{
+          sx: {
+            p: 2,
+            width: 320,
+            borderRadius: 2,
+          },
         }}
       >
-        Reset
-      </Button>
-    </Box>
+        <Typography fontWeight={600}>
+          Bộ lọc tăng ca
+        </Typography>
+
+        <Divider sx={{ my: 1.5 }} />
+
+        <Box display="flex" flexDirection="column" gap={1.5}>
+          {/* DATE */}
+          <TextField
+            label="Ngày làm thêm"
+            type="date"
+            size="small"
+            InputLabelProps={{ shrink: true }}
+            value={filter.workDate || ""}
+            onChange={(e) =>
+              handleChange("workDate", e.target.value)
+            }
+          />
+
+          {/* STATUS */}
+          <TextField
+            select
+            label="Trạng thái"
+            size="small"
+            value={filter.isApproved ?? ""}
+            onChange={(e) =>
+              handleChange(
+                "isApproved",
+                e.target.value === ""
+                  ? undefined
+                  : Number(e.target.value)
+              )
+            }
+          >
+            <MenuItem value="">Tất cả</MenuItem>
+            <MenuItem value={OvertimeStatus.PENDING}>
+              Pending
+            </MenuItem>
+            <MenuItem value={OvertimeStatus.APPROVED}>
+              Approved
+            </MenuItem>
+            <MenuItem value={OvertimeStatus.REJECTED}>
+              Rejected
+            </MenuItem>
+          </TextField>
+
+          {/* EMPLOYEE */}
+          <EmployeeSelect
+            value={filter.employeeId}
+            onChange={(value) =>
+              handleChange("employeeId", value)
+            }
+          />
+
+          {/* ACTION */}
+          <Box display="flex" gap={1} mt={1}>
+            <Button
+              fullWidth
+              variant="contained"
+              size="small"
+              startIcon={<SearchIcon />}
+              onClick={handleSubmit}
+              sx={{ textTransform: "none" }}
+            >
+              Lọc
+            </Button>
+
+            <Button
+              fullWidth
+              variant="text"
+              size="small"
+              startIcon={<RestartAltIcon />}
+              onClick={handleReset}
+              sx={{ textTransform: "none" }}
+            >
+              Reset
+            </Button>
+          </Box>
+        </Box>
+      </Popover>
+    </>
   );
 };
 

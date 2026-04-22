@@ -1,5 +1,16 @@
-import { Box, TextField, MenuItem, Button } from "@mui/material";
+import {
+  Box,
+  TextField,
+  MenuItem,
+  Button,
+  Popover,
+  Typography,
+  Divider,
+} from "@mui/material";
 import { useState } from "react";
+import SearchIcon from "@mui/icons-material/Search";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import FilterListIcon from "@mui/icons-material/FilterList";
 
 import {
   LeaveStatus,
@@ -14,9 +25,28 @@ interface Props {
 }
 
 const LeaveRequestFilter = ({ onFilter }: Props) => {
-  const [localFilter, setLocalFilter] = useState<LeaveRequestFilterReq>({});
+  const [anchorEl, setAnchorEl] =
+    useState<null | HTMLElement>(null);
 
-  const handleChange = (key: keyof LeaveRequestFilterReq, value: any) => {
+  const [localFilter, setLocalFilter] =
+    useState<LeaveRequestFilterReq>({});
+
+  const open = Boolean(anchorEl);
+
+  const handleOpen = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleChange = (
+    key: keyof LeaveRequestFilterReq,
+    value: any
+  ) => {
     setLocalFilter((prev) => ({
       ...prev,
       [key]: value || undefined,
@@ -25,6 +55,7 @@ const LeaveRequestFilter = ({ onFilter }: Props) => {
 
   const handleSubmit = () => {
     onFilter(localFilter);
+    handleClose(); // đóng popup sau khi lọc
   };
 
   const handleReset = () => {
@@ -33,65 +64,125 @@ const LeaveRequestFilter = ({ onFilter }: Props) => {
   };
 
   return (
-    <Box display="flex" gap={2} mb={2} flexWrap="wrap">
-      {/* From Date */}
-      <TextField
-        label="Từ ngày"
-        type="date"
+    <>
+      {/* Nút Filter */}
+      <Button
+        variant="outlined"
         size="small"
-        InputLabelProps={{ shrink: true }}
-        value={localFilter.fromDate || ""}
-        onChange={(e) => handleChange("fromDate", e.target.value)}
-      />
-
-      {/* To Date */}
-      <TextField
-        label="Đến ngày"
-        type="date"
-        size="small"
-        InputLabelProps={{ shrink: true }}
-        value={localFilter.toDate || ""}
-        onChange={(e) => handleChange("toDate", e.target.value)}
-      />
-
-      {/* Status */}
-      <TextField
-        select
-        label="Trạng thái"
-        size="small"
-        value={localFilter.leaveStatus || ""}
-        onChange={(e) => handleChange("leaveStatus", Number(e.target.value))}
-        sx={{ minWidth: 160 }}
+        startIcon={<FilterListIcon />}
+        onClick={handleOpen}
+        sx={{ textTransform: "none" }}
       >
-        <MenuItem value="">Tất cả</MenuItem>
-        {Object.values(LeaveStatus)
-          .filter((v) => typeof v === "number")
-          .map((status) => (
-            <MenuItem key={status} value={status}>
-              {LeaveStatusLabel[status as LeaveStatus]}
-            </MenuItem>
-          ))}
-      </TextField>
+        Filter
+      </Button>
 
-      {/* ✅ Employee Select */}
-      <Box minWidth={220}>
-        <EmployeeSelect
-          value={localFilter.employeeId}
-          onChange={(value) => handleChange("employeeId", value)}
-          placeholder="Chọn nhân viên"
-        />
-      </Box>
+      {/* Popup */}
+      <Popover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "left",
+        }}
+        PaperProps={{
+          sx: {
+            p: 2,
+            width: 350,
+            borderRadius: 2,
+          },
+        }}
+      >
+        <Typography fontWeight={600}>
+          Bộ lọc
+        </Typography>
 
-      {/* Actions */}
-      <Box display="flex" gap={1}>
-        <Button variant="contained" onClick={handleSubmit}>
-          Lọc
-        </Button>
-        <Button variant="outlined" onClick={handleReset}>
-          Reset
-        </Button>
-      </Box>
-    </Box>
+        <Divider sx={{ my: 1.5 }} />
+
+        <Box display="flex" flexDirection="column" gap={1.5}>
+          <TextField
+            label="Từ ngày"
+            type="date"
+            size="small"
+            InputLabelProps={{ shrink: true }}
+            value={localFilter.fromDate || ""}
+            onChange={(e) =>
+              handleChange("fromDate", e.target.value)
+            }
+          />
+
+          <TextField
+            label="Đến ngày"
+            type="date"
+            size="small"
+            InputLabelProps={{ shrink: true }}
+            value={localFilter.toDate || ""}
+            onChange={(e) =>
+              handleChange("toDate", e.target.value)
+            }
+          />
+
+          <TextField
+            select
+            label="Trạng thái"
+            size="small"
+            value={localFilter.leaveStatus || ""}
+            onChange={(e) =>
+              handleChange(
+                "leaveStatus",
+                Number(e.target.value)
+              )
+            }
+          >
+            <MenuItem value="">Tất cả</MenuItem>
+            {Object.values(LeaveStatus)
+              .filter((v) => typeof v === "number")
+              .map((status) => (
+                <MenuItem key={status} value={status}>
+                  {
+                    LeaveStatusLabel[
+                    status as LeaveStatus
+                    ]
+                  }
+                </MenuItem>
+              ))}
+          </TextField>
+
+          <EmployeeSelect
+            value={localFilter.employeeId}
+            onChange={(value) =>
+              handleChange("employeeId", value)
+            }
+            placeholder="Nhân viên"
+          />
+
+          {/* Actions */}
+          <Box display="flex" gap={1} mt={1}>
+            <Button
+              fullWidth
+              variant="contained"
+              size="small"
+              startIcon={<SearchIcon />}
+              onClick={handleSubmit}
+              sx={{ textTransform: "none" }}
+            >
+              Lọc
+            </Button>
+
+            <Button
+              fullWidth
+              variant="text"
+              size="small"
+              startIcon={<RestartAltIcon />}
+              onClick={handleReset}
+              sx={{ textTransform: "none" }}
+            >
+              Reset
+            </Button>
+          </Box>
+        </Box>
+      </Popover>
+    </>
   );
 };
 

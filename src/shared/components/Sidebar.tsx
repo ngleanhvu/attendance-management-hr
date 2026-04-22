@@ -35,7 +35,7 @@ const Sidebar: React.FC = () => {
     { text: "Nghỉ phép", icon: <EventAvailableIcon />, path: "/leave-requests" },
     { text: "Nghỉ lễ", icon: <EventAvailableIcon />, path: "/holidays" },
     { text: "Tăng ca", icon: <AccessTimeIcon />, path: "/overtimes" },
-    { text: "Tính lương", icon: <AttachMoneyIcon />, path: "/" },
+    { text: "Tính lương", icon: <AttachMoneyIcon />, path: "/payrolls" },
   ];
 
   return (
