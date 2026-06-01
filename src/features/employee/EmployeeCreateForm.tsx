@@ -99,7 +99,7 @@ const EmployeeCreateForm = () => {
       alert('Create employee successfully')
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 

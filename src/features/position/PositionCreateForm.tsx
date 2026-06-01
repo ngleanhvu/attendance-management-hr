@@ -62,7 +62,7 @@ const PositionCreateForm: React.FC = () => {
       alert(`Create new position successfully`)
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 

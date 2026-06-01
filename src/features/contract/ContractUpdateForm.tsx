@@ -49,13 +49,6 @@ const schema = yup.object({
     .typeError("Vui lòng chọn loại hợp đồng")
     .required("Không được để trống"),
 
-  totalLeavingsPerMonth: yup
-    .number()
-    .typeError("Phải là số")
-    .min(0, ">= 0")
-    .max(3, "<= 3")
-    .required("Không được để trống"),
-
   startDate: yup.string().required("Không được để trống"),
 
   endDate: yup
@@ -79,8 +72,6 @@ const schema = yup.object({
   allowanceLunchBreak: yup.number().typeError("Phải là số").min(0),
   allowancePark: yup.number().typeError("Phải là số").min(0),
   overTimeRate: yup.number().typeError("Phải là số").min(0),
-
-  workingPerMonth: yup.number().typeError("Phải là số").min(0),
 
   employeeId: yup
     .number()
@@ -140,7 +131,7 @@ const ContractUpdateForm = ({ open, onClose, data }: Props) => {
       alert('Update contract successfully')
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 
@@ -225,18 +216,6 @@ const ContractUpdateForm = ({ open, onClose, data }: Props) => {
               error={!!errors.baseSalary}
               helperText={errors.baseSalary?.message}
             />
-
-            <TextField
-              type="number"
-              label="Total Leave/Days"
-              fullWidth
-              margin="normal"
-              {...register("totalLeavingsPerMonth", {
-                valueAsNumber: true,
-              })}
-              error={!!errors.totalLeavingsPerMonth}
-              helperText={errors.totalLeavingsPerMonth?.message}
-            />
           </div>
 
           {/* RIGHT */}
@@ -254,7 +233,7 @@ const ContractUpdateForm = ({ open, onClose, data }: Props) => {
 
             <TextField
               type="number"
-              label="Allowance Lunch"
+              label="Phụ cấp ăn trưa"
               fullWidth
               margin="normal"
               {...register("allowanceLunchBreak")}
@@ -262,7 +241,7 @@ const ContractUpdateForm = ({ open, onClose, data }: Props) => {
 
             <TextField
               type="number"
-              label="Allowance Park"
+              label="Phụ cấp gửi xe"
               fullWidth
               margin="normal"
               {...register("allowancePark")}
@@ -270,21 +249,13 @@ const ContractUpdateForm = ({ open, onClose, data }: Props) => {
 
             <TextField
               type="number"
-              label="OT Rate"
+              label="Hệ số làm thêm giờ"
               fullWidth
-              inputProps={{ step: "0.01", min: 0 }} 
+              inputProps={{ step: "0.01", min: 0 }}
               margin="normal"
               {...register("overTimeRate", {
                 valueAsNumber: true,
               })}
-            />
-
-            <TextField
-              type="number"
-              label="Working/Month"
-              fullWidth
-              margin="normal"
-              {...register("workingPerMonth")}
             />
 
             <Controller

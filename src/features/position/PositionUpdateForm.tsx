@@ -64,7 +64,7 @@ const PositionUpdateForm: React.FC<Props> = (props) => {
     },
 
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 

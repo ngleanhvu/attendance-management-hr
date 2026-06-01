@@ -48,7 +48,7 @@ const HolidayList = () => {
       alert('Delete holiday successfully')
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 

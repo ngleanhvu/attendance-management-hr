@@ -1,14 +1,17 @@
-import { Navigate, Outlet } from "react-router-dom"
+// src/layouts/GuestLayout.tsx
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const GuestLayout = () => {
-    const userStr = localStorage.getItem("user");
-    const token = userStr ? JSON.parse(userStr).token : null;
+    const { user } = useAuth();
 
-    if (token) {
-        return <Navigate to="/departments" replace />
+    if (user?.token) {
+        // Redirect theo role sau khi login
+        const defaultPath = user.role === "Nhân viên nhân sự" ? "/departments" : "/employees/leave-requests";
+        return <Navigate to={defaultPath} replace />;
     }
 
-    return <Outlet />
-}
+    return <Outlet />;
+};
 
-export default GuestLayout
+export default GuestLayout;

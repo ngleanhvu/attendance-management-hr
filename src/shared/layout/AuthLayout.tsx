@@ -1,14 +1,15 @@
-import { Navigate, Outlet } from "react-router-dom"
+// src/layouts/AuthLayout.tsx
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const AuthLayout = () => {
-    const userStr = localStorage.getItem("user");
-    const token = userStr ? JSON.parse(userStr).token : null;   
+    const { user } = useAuth();
 
-    if (!token) {
-        return <Navigate to="/login" replace />
+    if (!user?.token) {
+        return <Navigate to="/login" replace />;
     }
 
-    return <Outlet />
-}
+    return <Outlet />;
+};
 
-export default AuthLayout
+export default AuthLayout;

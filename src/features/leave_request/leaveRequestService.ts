@@ -1,4 +1,3 @@
-
 import type { ApiResponse } from "../../shared/utils/ApiResponse";
 import type { PagedResult } from "../../shared/utils/PagedResult";
 import type {
@@ -6,6 +5,7 @@ import type {
   LeaveRequestRes,
 } from "./leave.request.type";
 import axiosClient from "../../app/axiosClient";
+import type { LeaveRequestCreateReq } from "../client/LeaveRequestCreateForm";
 
 export const listApi = async (
   params: {
@@ -32,5 +32,15 @@ export const updateStatusApi = async (
   },
 ) => {
   const res = await axiosClient.put(`/leave-requests/${id}/status`, payload);
+  return res.data;
+};
+
+export const createApi = async (data: LeaveRequestCreateReq) => {
+  const res = await axiosClient.post(`/leave-requests`, data);
+  return res.data;
+};
+
+export const deleteApi = async (id: number) => {
+  const res = await axiosClient.delete(`/leave-requests/${id}`);
   return res.data;
 };

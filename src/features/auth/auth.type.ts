@@ -1,11 +1,13 @@
+import type { EmployeeRes } from "../employee/employee.type";
+
 export interface LoginReq {
-    username: string;
-    password: string
+  username: string;
+  password: string;
 }
 
 export interface LoginRes {
-    token: string,
-    employeeId: number,
-    accountId: number,
-    role: string
+  token: string;
+  info: EmployeeRes;
+  accountId: number;
+  role: string;
 }

@@ -150,7 +150,7 @@ const HolidayUpdateForm = ({ id, data, open, handleClose }: any) => {
       alert("Update holiday successfully")
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 

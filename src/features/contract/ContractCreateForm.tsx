@@ -48,12 +48,6 @@ const schema = yup.object({
     .number()
     .typeError("Vui lòng chọn loại hợp đồng")
     .required("Không được để trống"),
-  totalLeavingsPerMonth: yup
-  .number()
-  .typeError("Phải là số")
-  .min(0, ">= 0")
-  .max(3, "<= 3")
-  .required("Không được để trống"),
   startDate: yup.string().required("Không được để trống"),
 
   endDate: yup
@@ -80,11 +74,6 @@ const schema = yup.object({
   allowancePark: yup.number().typeError("Phải là số").min(0),
 
   overTimeRate: yup.number().typeError("Phải là số").min(0),
-
-  workingPerMonth: yup
-    .number()
-    .typeError("Phải là số")
-    .min(0, ">= 0"),
 
   employeeId: yup
     .number()
@@ -114,11 +103,11 @@ const ContractCreateForm = () => {
       signedDate: "",
       baseSalary: 0,
       tax: 0,
-      totalLeavingsPerMonth: 0,
+      totalLeavingsPerMonth: 3,
       allowanceLunchBreak: 0,
       allowancePark: 0,
       overTimeRate: 0,
-      workingPerMonth: 0,
+      workingPerMonth: 20,
       employeeId: undefined,
       description: "",
     },
@@ -134,10 +123,10 @@ const ContractCreateForm = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       handleClose();
-      alert('Create contract successfully')
+      alert('Tạo mới hợp đồng thành công')
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 
@@ -227,15 +216,6 @@ const ContractCreateForm = () => {
                 error={!!errors.baseSalary}
                 helperText={errors.baseSalary?.message}
               />
-              <TextField
-                type="number"
-                label="Total Leave/Days"
-                fullWidth
-                margin="normal"
-                {...register("totalLeavingsPerMonth", { valueAsNumber: true })}
-                error={!!errors.totalLeavingsPerMonth}
-                helperText={errors.totalLeavingsPerMonth?.message}
-              />
             </div>
 
             {/* RIGHT */}
@@ -253,7 +233,7 @@ const ContractCreateForm = () => {
 
               <TextField
                 type="number"
-                label="Allowance Lunch"
+                label="Trợ cấp ăn trưa"
                 fullWidth
                 margin="normal"
                 {...register("allowanceLunchBreak")}
@@ -263,7 +243,7 @@ const ContractCreateForm = () => {
 
               <TextField
                 type="number"
-                label="Allowance Park"
+                label="Trợ cấp gửi xe"
                 fullWidth
                 margin="normal"
                 {...register("allowancePark")}
@@ -271,25 +251,15 @@ const ContractCreateForm = () => {
                 helperText={errors.allowancePark?.message}
               />
 
-             <TextField
-              type="number"
-              label="OT Rate"
-              fullWidth
-              margin="normal"
-              inputProps={{ step: "0.01", min: 0 }}
-              {...register("overTimeRate", { valueAsNumber: true })}
-              error={!!errors.overTimeRate}
-              helperText={errors.overTimeRate?.message}
-            />
-
               <TextField
                 type="number"
-                label="Working/Month"
+                label="Hệ số làm thêm giờ"
                 fullWidth
                 margin="normal"
-                {...register("workingPerMonth")}
-                error={!!errors.workingPerMonth}
-                helperText={errors.workingPerMonth?.message}
+                inputProps={{ step: "0.01", min: 0 }}
+                {...register("overTimeRate", { valueAsNumber: true })}
+                error={!!errors.overTimeRate}
+                helperText={errors.overTimeRate?.message}
               />
 
               {/* 🔥 EMPLOYEE SELECT */}

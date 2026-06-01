@@ -92,32 +92,32 @@ const EmployeeUpdateForm = ({ open, handleClose, employeeId }: EmployeeUpdateFor
 
   // Fetch dữ liệu nhân viên
   const { isLoading, data: employeeData } = useQuery<ApiResponse<EmployeeDetailRes>>({
-  queryKey: ["employeeDetail", employeeId],
-  queryFn: () => getApi(employeeId),
-  enabled: open && !!employeeId,
-});
+    queryKey: ["employeeDetail", employeeId],
+    queryFn: () => getApi(employeeId),
+    enabled: open && !!employeeId,
+  });
 
-// ✅ Dùng useEffect thay thế
-useEffect(() => {
-  if (employeeData?.data) {
-    const emp = employeeData.data;
-    console.log("employee detail", emp)
-    reset({
-      fullname: emp.fullname || "",
-      gender: emp.gender ?? true,
-      email: emp.email || "",
-      dateOfBirth: emp.dateOfBirth || "",
-      identityNumber: emp.identityNumber || "",
-      address: emp.address || "",
-      phone: emp.phone || "",
-      hiredDate: emp.hireDate || "",
-      departmentId: emp.department.id ?? undefined,
-      positionId: emp.position.id ?? undefined,
-      thumbnail: undefined,
-    });
-    setPreview(emp.thumbnail || "");
-  }
-}, [employeeData]);
+  // ✅ Dùng useEffect thay thế
+  useEffect(() => {
+    if (employeeData?.data) {
+      const emp = employeeData.data;
+      console.log("employee detail", emp)
+      reset({
+        fullname: emp.fullname || "",
+        gender: emp.gender ?? true,
+        email: emp.email || "",
+        dateOfBirth: emp.dateOfBirth || "",
+        identityNumber: emp.identityNumber || "",
+        address: emp.address || "",
+        phone: emp.phone || "",
+        hiredDate: emp.hireDate || "",
+        departmentId: emp.department.id ?? undefined,
+        positionId: emp.position.id ?? undefined,
+        thumbnail: undefined,
+      });
+      setPreview(emp.thumbnail || "");
+    }
+  }, [employeeData]);
 
   // Mutation cập nhật
   const updateMutation = useMutation({
@@ -128,7 +128,7 @@ useEffect(() => {
       alert('Update employee successfully')
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 

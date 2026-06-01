@@ -7,46 +7,64 @@ export enum ContractStatus {
 
 export enum ContractType {
   PROBATION = 1,
-  FIXED_TERM = 2,
-  INDEFINITE_TERM = 3,
-  SEASONAL = 4,
-  INTERNSHIP = 5,
+  OFFICIAL = 2,
+  INTERNSHIP = 3,
 }
 
 // ===== LABEL =====
 export const ContractStatusLabel: Record<ContractStatus, string> = {
   [ContractStatus.ACTIVE]: "Đang hiệu lực",
   [ContractStatus.EXPIRED]: "Hết hạn",
-  [ContractStatus.NOT_ACTIVE]: "Không có hiệu lực",
+  [ContractStatus.NOT_ACTIVE]: "Không hiệu lực",
 };
 
 export const ContractTypeLabel: Record<ContractType, string> = {
   [ContractType.PROBATION]: "Thử việc",
-  [ContractType.FIXED_TERM]: "Có thời hạn",
-  [ContractType.INDEFINITE_TERM]: "Không thời hạn",
-  [ContractType.SEASONAL]: "Thời vụ",
+  [ContractType.OFFICIAL]: "Chính thức",
   [ContractType.INTERNSHIP]: "Thực tập",
 };
 
 // ===== OPTIONS =====
-export const ContractTypeOptions = Object.values(ContractType)
-  .filter((v) => typeof v === "number")
-  .map((value) => ({
-    value,
-    label: ContractTypeLabel[value as ContractType],
-  }));
+export const ContractStatusOptions: {
+  value: ContractStatus;
+  label: string;
+}[] = [
+  {
+    value: ContractStatus.ACTIVE,
+    label: ContractStatusLabel[ContractStatus.ACTIVE],
+  },
+  {
+    value: ContractStatus.EXPIRED,
+    label: ContractStatusLabel[ContractStatus.EXPIRED],
+  },
+  {
+    value: ContractStatus.NOT_ACTIVE,
+    label: ContractStatusLabel[ContractStatus.NOT_ACTIVE],
+  },
+];
 
-export const ContractStatusOptions = Object.values(ContractStatus)
-  .filter((v) => typeof v === "number")
-  .map((value) => ({
-    value,
-    label: ContractStatusLabel[value as ContractStatus],
-  }));
+export const ContractTypeOptions: {
+  value: ContractType;
+  label: string;
+}[] = [
+  {
+    value: ContractType.PROBATION,
+    label: ContractTypeLabel[ContractType.PROBATION],
+  },
+  {
+    value: ContractType.OFFICIAL,
+    label: ContractTypeLabel[ContractType.OFFICIAL],
+  },
+  {
+    value: ContractType.INTERNSHIP,
+    label: ContractTypeLabel[ContractType.INTERNSHIP],
+  },
+];
 
 // ===== REQUEST =====
 export interface ContractCreateReq {
   contractNumber: string;
-  contractType: number;
+  contractType: ContractType;
 
   startDate: string;
   endDate?: string;
@@ -62,12 +80,48 @@ export interface ContractCreateReq {
   tax?: number;
   workingPerMonth?: number;
 
-  contractStatus: number;
+  contractStatus: ContractStatus;
 
   description?: string;
   signedDate?: string;
 
   employeeId: number;
+}
+
+// ===== UPDATE REQUEST =====
+export interface ContractUpdateReq {
+  contractNumber?: string;
+  contractType?: ContractType;
+
+  startDate?: string;
+  endDate?: string;
+
+  baseSalary?: number;
+
+  allowanceLunchBreak?: number;
+  allowancePark?: number;
+
+  overTimeRate?: number;
+  totalLeavingsPerMonth?: number;
+
+  tax?: number;
+  workingPerMonth?: number;
+
+  contractStatus?: ContractStatus;
+
+  description?: string;
+  signedDate?: string;
+
+  employeeId?: number;
+}
+
+// ===== FILTER REQUEST =====
+export interface ContractFilterReq {
+  contractType?: ContractType;
+  contractStatus?: ContractStatus;
+  employeeId?: number;
+  fromDate?: string;
+  toDate?: string;
 }
 
 // ===== RESPONSE =====
@@ -104,3 +158,14 @@ export interface ContractRes {
     email: string;
   };
 }
+
+// ===== HELPER FUNCTIONS =====
+export const getContractStatusLabel = (status?: ContractStatus): string => {
+  if (!status) return "Không xác định";
+  return ContractStatusLabel[status] || "Không xác định";
+};
+
+export const getContractTypeLabel = (type?: ContractType): string => {
+  if (!type) return "Không xác định";
+  return ContractTypeLabel[type] || "Không xác định";
+};

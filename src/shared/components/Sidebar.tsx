@@ -58,10 +58,10 @@ const Sidebar: React.FC = () => {
       {/* HEADER */}
       <Box sx={{ p: 3, textAlign: "center" }}>
         <Typography variant="h5" fontWeight="bold" gutterBottom>
-          My App
+          HR Management
         </Typography>
         <Typography variant="body2" sx={{ opacity: 0.8 }}>
-          Welcome 👋
+          Welcome
         </Typography>
       </Box>
 

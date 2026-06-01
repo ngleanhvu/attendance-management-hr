@@ -123,7 +123,7 @@ const HolidayCreateForm: React.FC = () => {
       alert("Create holiday successfully")
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 

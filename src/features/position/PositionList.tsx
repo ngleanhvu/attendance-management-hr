@@ -40,7 +40,7 @@ const PositionList = () => {
       alert("Delete successfully!")
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
   const handleEdit = (row: any) => {
@@ -55,10 +55,10 @@ const PositionList = () => {
   return (
     <Box>
       <Box display="flex" justifyContent="space-between" mb={2}>
-       <SearchBox
+        <SearchBox
           value={search}
           onChange={(value) => {
-            setSearch(value);  
+            setSearch(value);
             setPage(1);
           }}
           placeholder="Tìm kiếm phòng ban"

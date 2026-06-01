@@ -61,7 +61,7 @@ const DepartmentCreateForm: React.FC = () => {
       alert('Create department successfully')
     },
     onError: (error: any) => {
-       alert(error?.response?.data?.Message || "Error")
+      alert(error?.response?.data?.Message || "Lỗi")
     }
   });
 

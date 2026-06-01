@@ -7,8 +7,9 @@ import TablePagination from "../../shared/components/TablePagination";
 import SearchBox from "../../shared/components/SearchBox";
 
 import OvertimeFilter from "./OvertimeFilter";
-import { listApi, updateStatusApi } from "./overtimeService";
+import { deleteApi, listApi, updateStatusApi } from "./overtimeService";
 import { OvertimeStatus, type OvertimeRes } from "./overtime.type";
+import ConfirmDeleteModal from "../../shared/components/ConfrimDeleteModal";
 
 // ===== ENUM ====
 
@@ -16,6 +17,8 @@ const OvertimeList = () => {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState({});
+  const [selectedDelete, setSelectedDelete] = useState<OvertimeRes | null>(null);
+  const [openDelete, setOpenDelete] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -32,7 +35,11 @@ const OvertimeList = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["overtimes"] });
+      alert("Cập nhật trạng thái thành công");
     },
+    onError: (error: any) => {
+      alert(error?.response?.data?.Message || "Lỗi");
+    }
   });
 
   // ===== ACTION =====
@@ -40,8 +47,34 @@ const OvertimeList = () => {
     mutation.mutate({
       id: row.id,
       status: OvertimeStatus.APPROVED,
-    });
+    },
+    );
   };
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => deleteApi(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["overtimes"] });
+      setOpenDelete(false);
+      setSelectedDelete(null);
+      alert("Xóa thành công");
+    },
+    onError: (error: any) => {
+      alert(error?.response?.data?.Message || "Lỗi");
+    },
+  });
+
+  const handleDelete = (row: OvertimeRes) => {
+    setSelectedDelete(row);
+    setOpenDelete(true);
+  }
+
+  const handleConfirmDelete = () => {
+    if (!selectedDelete) return;
+
+    // Gọi API xóa
+    deleteMutation.mutate(selectedDelete.id);
+  }
 
   const handleReject = (row: OvertimeRes) => {
     mutation.mutate({
@@ -113,6 +146,15 @@ const OvertimeList = () => {
               >
                 Reject
               </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                color="error"
+                disabled={deleteMutation.isPending}
+                onClick={() => handleDelete(row)}
+              >
+                Delete
+              </Button>
             </Box>
           );
         } else {
@@ -136,6 +178,15 @@ const OvertimeList = () => {
                 onClick={() => handleReject(row)}
               >
                 Reject
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                color="error"
+                disabled={deleteMutation.isPending}
+                onClick={() => handleDelete(row)}
+              >
+                Delete
               </Button>
             </Box>
           );
@@ -185,6 +236,16 @@ const OvertimeList = () => {
           (data?.data?.total || 0) / (data?.data?.pageSize || 1),
         )}
         onChange={(v) => setPage(Number(v))}
+      />
+      <ConfirmDeleteModal
+        open={openDelete}
+        onClose={() => {
+          setOpenDelete(false);
+          setSelectedDelete(null);
+        }}
+        onConfirm={handleConfirmDelete}
+        loading={deleteMutation.isPending}
+        content={`Bạn có chắc muốn xóa đơn tăng ca ID "${selectedDelete?.id}" không?`}
       />
     </Box>
   );

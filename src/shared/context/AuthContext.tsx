@@ -11,7 +11,10 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<LoginRes | null>(null)
+  const [user, setUser] = useState<LoginRes | null>(() => {
+    const stored = localStorage.getItem("user")
+    return stored ? JSON.parse(stored) : null
+  })
 
   const login = (userData: LoginRes) => {
     setUser(userData)
@@ -22,7 +25,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null)
     localStorage.removeItem("user")
   }
-  
+
   return (
     <AuthContext.Provider value={{ user, login, logout }}>
       {children}

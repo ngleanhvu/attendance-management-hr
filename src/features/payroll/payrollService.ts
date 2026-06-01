@@ -39,3 +39,16 @@ export const approveApi = async (
   const res = await axiosClient.patch(`/payrolls/approve`, req);
   return res.data;
 };
+
+export const exportApi = async (payrollId: number): Promise<Blob> => {
+  const res = await axiosClient.get(`/exports/${payrollId}`, {
+    responseType: "blob",
+  });
+
+  return res.data;
+};
+
+export const deleteApi = async (id: number): Promise<ApiResponse<string>> => {
+  const res = await axiosClient.delete(`/payrolls/${id}`);
+  return res.data;
+};
